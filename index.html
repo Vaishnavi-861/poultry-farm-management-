@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#174d35">
+<title>Poultry Farm Manager | ಕೋಳಿ ಫಾರ್ಮ್ ನಿರ್ವಹಣೆ</title>
+<style>
+:root{--green:#175b3b;--green2:#24764d;--ink:#18251e;--muted:#64736a;--bg:#f3f7f3;--line:#dce7de;--card:#fff;--soft:#edf5ef;--red:#a83227}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Arial,"Noto Sans Kannada",sans-serif}
+.wrap{max-width:1060px;margin:auto;padding:18px}
+header{background:linear-gradient(130deg,#12452f,#26764b);color:white;padding:24px;border-radius:18px;margin:4px 0 16px;box-shadow:0 8px 24px #174d351a}
+.headrow{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+h1{font-size:clamp(23px,4vw,32px);margin:0 0 6px}header p{margin:0;color:#e0f0e5}
+.lang{background:white;color:var(--green);border:0;border-radius:10px;padding:11px 14px;font-weight:800;cursor:pointer}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.tab{background:#e4eee6;color:#234331;border:0;padding:11px 15px;border-radius:10px;font-weight:700;cursor:pointer}
+.tab.active{background:var(--green);color:white}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:19px;margin:0 0 15px;box-shadow:0 3px 12px #102b1710}
+h2{font-size:19px;color:var(--green);margin:0 0 15px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field label{display:block;font-weight:700;font-size:14px;margin:0 0 6px}
+input{width:100%;min-height:47px;border:1px solid #cbd9ce;border-radius:10px;padding:11px 12px;font-size:17px;background:white;color:var(--ink)}
+input:focus{outline:3px solid #b9ddc5;border-color:var(--green2)}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
+.results{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.metric{background:var(--soft);padding:13px;border-radius:12px;min-width:0}
+.metric .k{font-size:13px;color:#53665a;margin-bottom:5px}
+.metric .v{font-size:clamp(18px,2.6vw,23px);font-weight:800;overflow-wrap:anywhere}
+.metric.profit{background:#e3f4e8}.metric.loss{background:#fff0ed}.metric.loss .v{color:var(--red)}
+table{width:100%;border-collapse:collapse;margin-top:14px}td{padding:10px 4px;border-bottom:1px solid #edf1ed}td:last-child{text-align:right;font-weight:700}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+button{font:inherit}.btn{border:0;border-radius:10px;padding:12px 16px;font-weight:800;cursor:pointer}
+.primary{background:var(--green);color:white}.secondary{background:#e8eee9;color:#24382b}.danger{background:#fff0ed;color:#9b2e23}
+.btn:focus,.tab:focus,.lang:focus{outline:3px solid #a7d6b5;outline-offset:2px}
+.note{font-size:12px;color:var(--muted);line-height:1.6;margin:13px 0 0}
+.history-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #edf1ed}
+.history-item:last-child{border-bottom:0}.history-item strong{display:block}.history-item small{color:var(--muted)}
+.empty{color:var(--muted);padding:12px 0}
+.hidden{display:none!important}.error{color:var(--red);font-size:13px;font-weight:700;margin-top:10px}
+@media(max-width:760px){.results{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.wrap{padding:11px}.panel{padding:15px}.grid{grid-template-columns:1fr}.headrow{align-items:stretch}.lang{align-self:flex-start}}
+@media print{body{background:white}.wrap{max-width:none;padding:0}header{box-shadow:none}.tabs,.lang,.actions,.history-panel{display:none!important}.panel{break-inside:avoid;box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="headrow">
+  <div><h1 data-en="Poultry Farm Manager" data-kn="ಕೋಳಿ ಫಾರ್ಮ್ ನಿರ್ವಹಣೆ">Poultry Farm Manager</h1>
+  <p data-en="Easy batch calculation, expense tracking and profit reports." data-kn="ಬ್ಯಾಚ್ ಲೆಕ್ಕಾಚಾರ, ಖರ್ಚಿನ ವಿವರ ಮತ್ತು ಲಾಭದ ವರದಿ — ಸುಲಭವಾಗಿ.">Easy batch calculation, expense tracking and profit reports.</p></div>
+  <button class="lang" id="langBtn" type="button">ಕನ್ನಡದಲ್ಲಿ ನೋಡಿ</button>
+ </div>
+</header>
+
+<nav class="tabs" aria-label="Main navigation">
+ <button class="tab active" data-tab="calculator" data-en="Calculator" data-kn="ಲೆಕ್ಕಾಚಾರ">Calculator</button>
+ <button class="tab" data-tab="history" data-en="Saved batches" data-kn="ಉಳಿಸಿದ ಬ್ಯಾಚ್‌ಗಳು">Saved batches</button>
+</nav>
+
+<main id="calculator">
+ <section class="panel">
+  <h2 data-en="1. Batch details" data-kn="೧. ಬ್ಯಾಚ್ ವಿವರಗಳು">1. Batch details</h2>
+  <div class="grid">
+   <div class="field"><label for="batch" data-en="Batch / farm name (optional)" data-kn="ಬ್ಯಾಚ್ / ಫಾರ್ಮ್ ಹೆಸರು (ಐಚ್ಛಿಕ)">Batch / farm name (optional)</label><input id="batch" type="text" placeholder="e.g. Farm 04 - Batch 12"></div>
+   <div class="field"><label for="date" data-en="Collection / sale date" data-kn="ಕೋಳಿ ಸಂಗ್ರಹ / ಮಾರಾಟ ದಿನಾಂಕ">Collection / sale date</label><input id="date" type="date"></div>
+   <div class="field"><label for="placed" data-en="Chicks placed (number)" data-kn="ಬಿಟ್ಟ ಮರಿಗಳ ಸಂಖ್ಯೆ">Chicks placed (number)</label><input id="placed" type="number" min="1" step="1" value="10000"></div>
+   <div class="field"><label for="dead" data-en="Birds died (mortality)" data-kn="ಸತ್ತ ಕೋಳಿಗಳ ಸಂಖ್ಯೆ">Birds died (mortality)</label><input id="dead" type="number" min="0" step="1" value="300"></div>
+   <div class="field"><label for="sold" data-en="Birds sold / collected" data-kn="ಮಾರಾಟ / ಸಂಗ್ರಹಿಸಿದ ಕೋಳಿಗಳ ಸಂಖ್ಯೆ">Birds sold / collected</label><input id="sold" type="number" min="0" step="1" value="9700"><div class="hint" data-en="Automatically starts as chicks placed minus birds died. You can change it." data-kn="ಬಿಟ್ಟ ಮರಿಗಳು − ಸತ್ತ ಕೋಳಿಗಳು ಎಂದು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಬರುತ್ತದೆ. ಬೇಕಾದರೆ ಬದಲಾಯಿಸಿ.">Automatically starts as chicks placed minus birds died. You can change it.</div></div>
+   <div class="field"><label for="weight" data-en="Average live weight per bird (kg)" data-kn="ಒಂದು ಕೋಳಿಯ ಸರಾಸರಿ ತೂಕ (ಕೆ.ಜಿ.)">Average live weight per bird (kg)</label><input id="weight" type="number" min="0" step="0.01" value="2.2"></div>
+   <div class="field"><label for="feed" data-en="Total feed consumed (kg)" data-kn="ಒಟ್ಟು ತಿಂದ ಆಹಾರ (ಕೆ.ಜಿ.)">Total feed consumed (kg)</label><input id="feed" type="number" min="0" step="0.1" value="33000"></div>
+   <div class="field"><label for="price" data-en="Selling price per kg (₹)" data-kn="ಪ್ರತಿ ಕೆ.ಜಿ. ಮಾರಾಟ ಬೆಲೆ (₹)">Selling price per kg (₹)</label><input id="price" type="number" min="0" step="0.01" value="110"></div>
+  </div>
+  <div id="validation" class="error" role="alert"></div>
+ </section>
+
+ <section class="panel">
+  <h2 data-en="2. Batch expenses (₹)" data-kn="೨. ಬ್ಯಾಚ್ ಖರ್ಚುಗಳು (₹)">2. Batch expenses (₹)</h2>
+  <div class="grid">
+   <div class="field"><label for="chickCost" data-en="Chick cost" data-kn="ಮರಿ ಖರೀದಿ ವೆಚ್ಚ">Chick cost</label><input id="chickCost" type="number" min="0" step="0.01" value="300000"></div>
+   <div class="field"><label for="feedCost" data-en="Feed cost" data-kn="ಆಹಾರದ ವೆಚ್ಚ">Feed cost</label><input id="feedCost" type="number" min="0" step="0.01" value="1300000"></div>
+   <div class="field"><label for="medCost" data-en="Vaccines and medicines" data-kn="ಲಸಿಕೆ ಮತ್ತು ಔಷಧಿ ವೆಚ್ಚ">Vaccines and medicines</label><input id="medCost" type="number" min="0" step="0.01" value="40000"></div>
+   <div class="field"><label for="farmerCost" data-en="Farmer / growing charges" data-kn="ಫಾರ್ಮ್ / ಸಾಕಾಣಿಕೆ ಶುಲ್ಕ">Farmer / growing charges</label><input id="farmerCost" type="number" min="0" step="0.01" value="100000"></div>
+   <div class="field"><label for="transportCost" data-en="Transportation" data-kn="ಸಾರಿಗೆ ವೆಚ್ಚ">Transportation</label><input id="transportCost" type="number" min="0" step="0.01" value="50000"></div>
+   <div class="field"><label for="otherCost" data-en="Other expenses" data-kn="ಇತರೆ ಖರ್ಚುಗಳು">Other expenses</label><input id="otherCost" type="number" min="0" step="0.01" value="30000"></div>
+  </div>
+  <p class="note" data-en="Enter the actual expenses for this batch. Add any expense not listed above under Other expenses." data-kn="ಈ ಬ್ಯಾಚ್‌ಗೆ ಆದ ನಿಜವಾದ ಖರ್ಚುಗಳನ್ನು ನಮೂದಿಸಿ. ಮೇಲಿನ ಪಟ್ಟಿಯಲ್ಲಿ ಇಲ್ಲದ ಖರ್ಚುಗಳನ್ನು 'ಇತರೆ ಖರ್ಚುಗಳು' ಅಡಿಯಲ್ಲಿ ಸೇರಿಸಿ.">Enter the actual expenses for this batch. Add any expense not listed above under Other expenses.</p>
+ </section>
+
+ <section class="panel">
+  <h2 data-en="3. Batch results" data-kn="೩. ಬ್ಯಾಚ್ ಫಲಿತಾಂಶ">3. Batch results</h2>
+  <div class="results" aria-live="polite">
+   <div class="metric"><div class="k" data-en="Birds sold / collected" data-kn="ಮಾರಾಟ / ಸಂಗ್ರಹಿಸಿದ ಕೋಳಿಗಳು">Birds sold / collected</div><div class="v" id="birdsOut">9,700</div></div>
+   <div class="metric"><div class="k" data-en="Mortality" data-kn="ಸಾವಿನ ಪ್ರಮಾಣ">Mortality</div><div class="v" id="mortOut">3.00%</div></div>
+   <div class="metric"><div class="k" data-en="Total live weight" data-kn="ಒಟ್ಟು ಜೀವಂತ ತೂಕ">Total live weight</div><div class="v" id="liveOut">21,340 kg</div></div>
+   <div class="metric"><div class="k" data-en="FCR" data-kn="ಆಹಾರ ಪರಿವರ್ತನೆ ಅನುಪಾತ (FCR)">FCR</div><div class="v" id="fcrOut">1.546</div></div>
+   <div class="metric"><div class="k" data-en="Sales revenue" data-kn="ಮಾರಾಟದ ಆದಾಯ">Sales revenue</div><div class="v" id="revenueOut">₹23,47,400</div></div>
+   <div class="metric"><div class="k" data-en="Total expenses" data-kn="ಒಟ್ಟು ಖರ್ಚು">Total expenses</div><div class="v" id="expenseOut">₹18,20,000</div></div>
+   <div class="metric profit" id="profitCard"><div class="k" data-en="Estimated profit / loss" data-kn="ಅಂದಾಜು ಲಾಭ / ನಷ್ಟ">Estimated profit / loss</div><div class="v" id="profitOut">₹5,27,400</div></div>
+   <div class="metric"><div class="k" data-en="Profit / loss per kg" data-kn="ಪ್ರತಿ ಕೆ.ಜಿ. ಲಾಭ / ನಷ್ಟ">Profit / loss per kg</div><div class="v" id="perKgOut">₹24.71</div></div>
+  </div>
+  <table>
+   <tr><td data-en="Revenue" data-kn="ಆದಾಯ">Revenue</td><td id="tableRevenue">₹23,47,400</td></tr>
+   <tr><td data-en="Total expenses" data-kn="ಒಟ್ಟು ಖರ್ಚು">Total expenses</td><td id="tableExpenses">₹18,20,000</td></tr>
+   <tr><td data-en="Profit / loss" data-kn="ಲಾಭ / ನಷ್ಟ">Profit / loss</td><td id="tableProfit">₹5,27,400</td></tr>
+  </table>
+  <div class="actions">
+   <button class="btn primary" id="saveBtn" data-en="Save this batch" data-kn="ಈ ಬ್ಯಾಚ್ ಉಳಿಸಿ">Save this batch</button>
+   <button class="btn secondary" id="printBtn" data-en="Print / Save PDF" data-kn="ಪ್ರಿಂಟ್ / PDF ಉಳಿಸಿ">Print / Save PDF</button>
+   <button class="btn secondary" id="csvBtn" data-en="Download report (CSV)" data-kn="ವರದಿ ಡೌನ್‌ಲೋಡ್ (CSV)">Download report (CSV)</button>
+   <button class="btn danger" id="resetBtn" data-en="Reset values" data-kn="ಮತ್ತೆ ಆರಂಭಿಸಿ">Reset values</button>
+  </div>
+  <p class="note" data-en="Estimate only. Revenue uses birds sold × average weight × price. FCR = feed consumed ÷ total live weight of birds sold. Enter all relevant costs. This does not automatically include taxes, interest or overhead unless entered." data-kn="ಇದು ಅಂದಾಜು ಲೆಕ್ಕ ಮಾತ್ರ. ಆದಾಯ = ಮಾರಾಟವಾದ ಕೋಳಿಗಳು × ಸರಾಸರಿ ತೂಕ × ಬೆಲೆ. FCR = ಒಟ್ಟು ತಿಂದ ಆಹಾರ ÷ ಮಾರಾಟವಾದ ಕೋಳಿಗಳ ಒಟ್ಟು ತೂಕ. ಅನ್ವಯಿಸುವ ಎಲ್ಲಾ ಖರ್ಚುಗಳನ್ನು ನಮೂದಿಸಿ. ತೆರಿಗೆ, ಬಡ್ಡಿ ಅಥವಾ ಇತರೆ ನಿರ್ವಹಣಾ ವೆಚ್ಚಗಳನ್ನು ನಮೂದಿಸದಿದ್ದರೆ ಅವು ಲೆಕ್ಕಕ್ಕೆ ಸೇರುವುದಿಲ್ಲ.">Estimate only. Revenue uses birds sold × average weight × price. FCR = feed consumed ÷ total live weight of birds sold. Enter all relevant costs. This does not automatically include taxes, interest or overhead unless entered.</p>
+ </section>
+</main>
+
+<section id="history" class="panel history-panel hidden">
+ <h2 data-en="Saved batches" data-kn="ಉಳಿಸಿದ ಬ್ಯಾಚ್‌ಗಳು">Saved batches</h2>
+ <p class="note" data-en="Saved batches are stored in this browser on this device." data-kn="ಉಳಿಸಿದ ಬ್ಯಾಚ್‌ಗಳು ಈ ಸಾಧನದ ಈ ಬ್ರೌಸರ್‌ನಲ್ಲೇ ಇರುತ್ತವೆ.">Saved batches are stored in this browser on this device.</p>
+ <div id="historyList"></div>
+ <div class="actions"><button class="btn secondary" id="exportAllBtn" data-en="Download all batches (CSV)" data-kn="ಎಲ್ಲಾ ಬ್ಯಾಚ್‌ಗಳನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ (CSV)">Download all batches (CSV)</button></div>
+</section>
+</div>
+<script>
+const inputIds=['placed','dead','sold','weight','feed','price','chickCost','feedCost','medCost','farmerCost','transportCost','otherCost'];
+const costIds=['chickCost','feedCost','medCost','farmerCost','transportCost','otherCost'];
+const defaults={placed:10000,dead:300,sold:9700,weight:2.2,feed:33000,price:110,chickCost:300000,feedCost:1300000,medCost:40000,farmerCost:100000,transportCost:50000,otherCost:30000,batch:'',date:''};
+let language='en', soldManually=false;
+const $=id=>document.getElementById(id);
+const val=id=>Number($(id).value||0);
+const money=n=>'₹'+(Number.isFinite(n)?n:0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const fmt=n=>Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});
+function getData(){const d={};['batch','date',...inputIds].forEach(id=>d[id]=$(id).value);return d}
+function calculate(){
+ const placed=val('placed'),dead=val('dead'),sold=val('sold'),weight=val('weight'),feed=val('feed'),price=val('price');
+ const valid=placed>0&&Number.isInteger(placed)&&dead>=0&&Number.isInteger(dead)&&dead<=placed&&sold>=0&&Number.isInteger(sold)&&sold<=placed-dead&&weight>=0&&feed>=0&&price>=0&&inputIds.every(id=>$(id).value===''||Number.isFinite(val(id))&&val(id)>=0);
+ const live=sold*weight,mortality=placed>0?dead/placed*100:0,fcr=live>0?feed/live:0,revenue=live*price;
+ const expenses=costIds.reduce((sum,id)=>sum+val(id),0),profit=revenue-expenses,perKg=live>0?profit/live:0;
+ $('validation').textContent=valid?'':(language==='kn'?'ದಯವಿಟ್ಟು ಸಂಖ್ಯೆಗಳು ಪರಿಶೀಲಿಸಿ. ಸತ್ತ ಮತ್ತು ಮಾರಾಟವಾದ ಕೋಳಿಗಳ ಒಟ್ಟು ಸಂಖ್ಯೆ ಬಿಟ್ಟ ಮರಿಗಳಿಗಿಂತ ಹೆಚ್ಚಿರಬಾರದು.':'Please check the numbers. Birds died + birds sold cannot exceed chicks placed.');
+ const set=(id,text)=>$(id).textContent=valid?text:'—';
+ set('birdsOut',Math.round(sold).toLocaleString('en-IN'));set('mortOut',mortality.toFixed(2)+'%');set('liveOut',fmt(live)+' kg');set('fcrOut',live>0?fcr.toFixed(3):'—');
+ set('revenueOut',money(revenue));$('expenseOut').textContent=money(expenses);set('profitOut',money(profit));set('perKgOut',live>0?money(perKg):'—');
+ set('tableRevenue',money(revenue));$('tableExpenses').textContent=money(expenses);set('tableProfit',money(profit));
+ $('profitCard').classList.toggle('profit',profit>=0);$('profitCard').classList.toggle('loss',profit<0);
+ return {valid,live,mortality,fcr,revenue,expenses,profit,perKg,sold,placed,dead,weight,feed,price};
+}
+function setLanguage(lang){language=lang;document.documentElement.lang=lang==='kn'?'kn':'en';document.querySelectorAll('[data-en]').forEach(el=>el.textContent=el.dataset[lang]);$('langBtn').textContent=lang==='en'?'ಕನ್ನಡದಲ್ಲಿ ನೋಡಿ':'View in English';calculate();renderHistory()}
+function switchTab(tab){$('calculator').classList.toggle('hidden',tab!=='calculator');$('history').classList.toggle('hidden',tab!=='history');document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='history')renderHistory()}
+function saved(){try{return JSON.parse(localStorage.getItem('poultryBatchesV2')||'[]')}catch(e){return []}}
+function store(rows){localStorage.setItem('poultryBatchesV2',JSON.stringify(rows))}
+function saveBatch(){
+ const r=calculate();if(!r.valid){alert(language==='kn'?'ಮೊದಲು ಸರಿಯಾದ ವಿವರಗಳನ್ನು ನಮೂದಿಸಿ.':'Please correct the inputs first.');return}
+ const data=getData();const record={...data,...r,id:Date.now(),savedAt:new Date().toISOString()};
+ const rows=saved();rows.unshift(record);store(rows);alert(language==='kn'?'ಬ್ಯಾಚ್ ಉಳಿಸಲಾಗಿದೆ!':'Batch saved successfully!');renderHistory();
+}
+function renderHistory(){
+ const host=$('historyList'),rows=saved();host.innerHTML='';
+ if(!rows.length){host.innerHTML='<div class="empty">'+(language==='kn'?'ಇನ್ನೂ ಯಾವುದೇ ಬ್ಯಾಚ್ ಉಳಿಸಿಲ್ಲ.':'No batches saved yet.')+'</div>';return}
+ rows.forEach(row=>{
+  const item=document.createElement('div');item.className='history-item';
+  const info=document.createElement('div');const title=document.createElement('strong');title.textContent=row.batch||((language==='kn'?'ಬ್ಯಾಚ್':'Batch')+' '+new Date(row.id).toLocaleDateString());
+  const detail=document.createElement('small');detail.textContent=(row.date||new Date(row.id).toLocaleDateString())+' • '+money(row.profit);
+  info.append(title,detail);
+  const actions=document.createElement('div');actions.className='actions';
+  const load=document.createElement('button');load.className='btn secondary';load.textContent=language==='kn'?'ತೆರೆಯಿರಿ':'Open';load.onclick=()=>{['batch','date',...inputIds].forEach(id=>$(id).value=row[id]??'');soldManually=true;switchTab('calculator');calculate()};
+  const del=document.createElement('button');del.className='btn danger';del.textContent=language==='kn'?'ಅಳಿಸಿ':'Delete';del.onclick=()=>{if(confirm(language==='kn'?'ಈ ಬ್ಯಾಚ್ ಅಳಿಸಬೇಕೇ?':'Delete this saved batch?')){store(saved().filter(x=>x.id!==row.id));renderHistory()}};
+  actions.append(load,del);item.append(info,actions);host.append(item);
+ });
+}
+function csvCell(v){return '"'+String(v??'').replaceAll('"','""')+'"'}
+function downloadCSV(rows,filename){
+ if(!rows.length){alert(language==='kn'?'ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ದಾಖಲೆಗಳಿಲ್ಲ.':'No records to download.');return}
+ const headers=['Batch','Date','Chicks placed','Birds died','Birds sold','Average weight kg','Feed kg','Price per kg','Chick cost','Feed cost','Medicine cost','Growing charges','Transport','Other expenses','Live weight kg','Mortality %','FCR','Revenue','Total expenses','Profit or loss'];
+ const keys=['batch','date','placed','dead','sold','weight','feed','price','chickCost','feedCost','medCost','farmerCost','transportCost','otherCost','live','mortality','fcr','revenue','expenses','profit'];
+ const content='\ufeff'+[headers,...rows.map(r=>keys.map(k=>r[k]))].map(row=>row.map(csvCell).join(',')).join('\r\n');
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'}));a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);
+}
+function resetForm(){if(!confirm(language==='kn'?'ಎಲ್ಲಾ ನಮೂದಿಸಿದ ಮೌಲ್ಯಗಳನ್ನು ಮತ್ತೆ ಆರಂಭಿಸಬೇಕೇ?':'Reset all entered values?'))return;Object.entries(defaults).forEach(([id,v])=>$(id).value=v);soldManually=false;calculate()}
+$('placed').addEventListener('input',()=>{if(!$('sold').dataset.manual){$('sold').value=Math.max(0,val('placed')-val('dead'))}calculate()});
+$('dead').addEventListener('input',()=>{if(!$('sold').dataset.manual){$('sold').value=Math.max(0,val('placed')-val('dead'))}calculate()});
+$('sold').addEventListener('input',()=>{$('sold').dataset.manual='1';calculate()});
+inputIds.filter(id=>!['placed','dead','sold'].includes(id)).forEach(id=>$(id).addEventListener('input',calculate));
+$('langBtn').onclick=()=>setLanguage(language==='en'?'kn':'en');
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+$('saveBtn').onclick=saveBatch;$('printBtn').onclick=()=>window.print();$('resetBtn').onclick=resetForm;
+$('csvBtn').onclick=()=>{const r=calculate();if(r.valid)downloadCSV([{...getData(),...r}],'poultry-batch-report.csv')};
+$('exportAllBtn').onclick=()=>downloadCSV(saved(),'poultry-all-batches.csv');
+calculate();renderHistory();
+</script>
+</body></html>
